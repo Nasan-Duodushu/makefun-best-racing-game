@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duskline GP — a three-lap dusk race</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Duskline GP: a pseudo-3D racing game. Drive with arrow keys or WASD, Space to drift."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="pads" aria-hidden="true">
+  <button id="pad-left" type="button">◀</button>
+  <button id="pad-right" type="button">▶</button>
+  <button id="pad-gas" type="button">GAS</button>
+  <button id="pad-brake" type="button">BRAKE</button>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
