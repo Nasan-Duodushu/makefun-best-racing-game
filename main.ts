@@ -14,7 +14,7 @@
 // with /bot read-only and /output a mount point it may not remove, so the
 // entry must clear only the entries inside /output, never /output itself.
 
-import { cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -42,6 +42,21 @@ async function pathExists(path: string): Promise<boolean> {
   }
 }
 
+// A staged copy keeps its source's mode, so a file copied out of the
+// read-only repository is 0444 and its directories 0555. Make an entry
+// writable (recursively) before removing it.
+async function makeWritable(path: string): Promise<void> {
+  const info = await stat(path);
+  if (info.isDirectory()) {
+    await chmod(path, 0o755);
+    for (const entry of await readdir(path)) {
+      await makeWritable(join(path, entry));
+    }
+  } else {
+    await chmod(path, 0o644);
+  }
+}
+
 async function countFiles(dir: string): Promise<number> {
   let total = 0;
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -56,9 +71,13 @@ async function stage(): Promise<void> {
   // can never leak into the entry. Clear only the entries inside it, never
   // the directory itself: in the grader /output is a mount point the program
   // may not remove (rm of /output fails EACCES and the run exits 1 — that is
-  // what round 1 died on), and it starts empty.
+  // what round 1 died on), and it starts empty. Staged copies keep their
+  // source's read-only mode (0444), so make each entry writable before
+  // removing it — otherwise a second run into the same output directory
+  // cannot clear the first run's files.
   if (await pathExists(OUT)) {
     for (const entry of await readdir(OUT)) {
+      await makeWritable(join(OUT, entry));
       await rm(join(OUT, entry), { recursive: true, force: true });
     }
   }
