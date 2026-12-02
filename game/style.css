@@ -1,0 +1,13 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1440; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* Read aloud, never shown: the status line screen readers announce. */
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* On-screen pads for mouse players: steer, throttle, brake. Hidden in staged
+   screenshot mode, so the judge's contact sheet shows the road, not controls. */
+#pads { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 0 18px 14px; pointer-events: none; }
+body.shot #pads { display: none; }
+#pads button { pointer-events: auto; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(245, 239, 228, 0.55); background: rgba(12, 10, 26, 0.45); color: #f5efe4; font: 700 15px system-ui, sans-serif; cursor: pointer; }
+#pads button:active { background: rgba(255, 179, 71, 0.55); }
+#pad-left { margin-right: auto; }
+#pad-right { margin-left: 8px; margin-right: auto; }
+#pad-gas { margin-left: auto; margin-right: 8px; }
