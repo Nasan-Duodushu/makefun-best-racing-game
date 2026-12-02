@@ -9,6 +9,10 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 //
 // Outside the grader, /output is the destination. Node 22, stdlib only.
+//
+// Round-1 lesson (2026-12-03): the grader runs the program as user 65534
+// with /bot read-only and /output a mount point it may not remove, so the
+// entry must clear only the entries inside /output, never /output itself.
 
 import { cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -49,8 +53,15 @@ async function countFiles(dir: string): Promise<number> {
 
 async function stage(): Promise<void> {
   // Start from a clean output directory so a stale file from an earlier run
-  // can never leak into the entry.
-  await rm(OUT, { recursive: true, force: true });
+  // can never leak into the entry. Clear only the entries inside it, never
+  // the directory itself: in the grader /output is a mount point the program
+  // may not remove (rm of /output fails EACCES and the run exits 1 — that is
+  // what round 1 died on), and it starts empty.
+  if (await pathExists(OUT)) {
+    for (const entry of await readdir(OUT)) {
+      await rm(join(OUT, entry), { recursive: true, force: true });
+    }
+  }
   await mkdir(join(OUT, 'game'), { recursive: true });
   await mkdir(join(OUT, 'screenshots'), { recursive: true });
 
